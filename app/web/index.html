@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Store Manager</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="top">
+  <div class="logo"><i>S</i>Store Manager</div>
+  <div class="tabs">
+    <button class="on" data-p="list">상품 조회</button>
+    <button data-p="sync">동기화 관리</button>
+    <button data-p="settings">설정</button>
+  </div>
+  <div class="user"><span id="storeCount"></span></div>
+</div>
+
+<main>
+<section class="page on" id="p-list">
+  <div class="filter">
+    <select id="fStore"><option value="">전체 스토어</option></select>
+    <select id="fStatus">
+      <option value="">전체 상태</option><option value="SALE">판매중</option><option value="SUSPENSION">판매중지</option>
+      <option value="OUTOFSTOCK">품절</option><option value="WAIT">승인대기</option>
+    </select>
+    <input id="fQ" placeholder="키워드 검색 (예: 자석)">
+    <button class="btn primary" id="syncBtn">⟳ 동기화</button>
+    <div class="chips">
+      <div class="chip">전체<b id="cAll">0</b></div>
+      <div class="chip">선택<b id="cSel">0</b></div>
+    </div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="selAll">검색 결과 전체 선택</button>
+    <button class="btn" id="clearSel">선택 해제</button>
+    <button class="btn primary" id="priceSel">선택 가격 수정</button>
+    <button class="btn danger" id="delSel">선택 삭제</button>
+    <span class="sync-info" id="syncInfo"></span>
+    <div class="right">
+      <span id="total"></span>
+      <select id="pageSize"><option>50</option><option>100</option><option selected>200</option><option>500</option></select>
+      <div class="pager"><button class="btn" id="prev">이전</button><b id="pageNo"></b><button class="btn" id="next">다음</button></div>
+    </div>
+  </div>
+  <table id="tbl">
+    <thead><tr>
+      <th><input type="checkbox" id="chkAll"></th><th>썸네일</th><th>옵션 이미지</th><th>옵션명</th><th>상품명</th>
+      <th>상태</th><th>스토어</th><th>등록일</th><th>작업</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+
+<section class="page" id="p-sync">
+  <div class="card">
+    <div class="sync-head">
+      <h3>스토어별 동기화</h3>
+      <div class="sync-sum" id="syncSum"></div>
+    </div>
+    <div class="sync-acts">
+      <button class="btn primary" id="syncAllBtn">⟳ 전체 동기화</button>
+      <button class="btn primary" id="syncPickBtn" disabled>선택한 스토어 동기화</button>
+      <span class="sep"></span>
+      <button class="btn" id="pickFailed">실패한 스토어 선택</button>
+      <button class="btn" id="pickNever">동기화 안 한 스토어 선택</button>
+      <button class="btn" id="pickNone">선택 해제</button>
+    </div>
+    <table class="small" id="syncTbl"><thead><tr>
+      <th><input type="checkbox" id="pickAll"></th><th>#</th><th>스토어</th><th>상태</th><th>상품 수</th>
+      <th>마지막 성공</th><th>마지막 시도</th><th>Client ID</th><th></th>
+    </tr></thead><tbody id="storeRows"></tbody></table>
+  </div>
+  <div class="card">
+    <div class="sync-head">
+      <h3>동기화 기록 <span class="meta" id="histWho"></span></h3>
+      <button class="btn" id="histAll" hidden>전체 기록 보기</button>
+    </div>
+    <table class="small"><thead><tr><th>시각</th><th>스토어</th><th>구분</th><th>결과</th><th>상품 수</th><th>걸린 시간</th></tr></thead>
+      <tbody id="histRows"></tbody></table>
+  </div>
+</section>
+
+<section class="page" id="p-settings">
+  <div class="card">
+    <h3>API 키 파일 업로드</h3>
+    <p class="help">keys.properties 파일에 번호마다 값을 적어서 올리면 스토어가 등록돼요.<br>
+      <code>store1=스토어명</code> <code>id1=Client ID</code> <code>secret1=Client Secret</code> … (빈 번호는 무시)</p>
+    <p class="help">올린 파일에 있는 스토어가 전체 스토어 목록이 돼요. 파일에서 뺀 스토어는 프로그램에서도 빠져요.
+      키는 이 PC 안에만 암호화해서 저장되고, 올린 파일은 따로 보관하지 않아요.</p>
+    <input type="file" id="keyFile" accept=".properties,.txt" hidden>
+    <button class="btn primary" id="keyUpload">키 파일 업로드</button>
+    <button class="btn" id="keyTemplate">빈 양식 받기</button>
+    <div id="keyResult" class="log" hidden></div>
+  </div>
+</section>
+</main>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+<div class="zoom" id="zoom" hidden>
+  <button class="zx" id="zClose" title="닫기 (Esc)">✕</button>
+  <button class="zn zp" id="zPrev" title="이전 (←)">‹</button>
+  <figure><img id="zImg" alt=""><figcaption id="zCap"></figcaption></figure>
+  <button class="zn zq" id="zNext" title="다음 (→)">›</button>
+  <div class="zstrip" id="zStrip"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

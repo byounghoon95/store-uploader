@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토어 매니저 · 화면 시안</title>
+<style>
+  :root{
+    --bg:#f4f5f8; --card:#fff; --line:#e3e6ec; --text:#1d2330; --sub:#6b7385;
+    --brand:#3b4cca; --brand-d:#2a37a0; --dark:#1f2547; --red:#d93a3a; --green:#16a36a; --amber:#d98a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+  button{font:inherit;cursor:pointer}
+  .top{display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+  .logo i{width:26px;height:26px;border-radius:8px;background:var(--brand);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px}
+  .tabs button{border:0;background:none;padding:8px 18px;border-radius:999px;color:var(--sub);font-weight:600}
+  .tabs button.on{background:var(--dark);color:#fff}
+  .tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#fff1d6;color:var(--amber);margin-left:4px}
+  .user{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--sub)}
+  .mode{padding:4px 10px;border-radius:999px;background:#eef0ff;color:var(--brand);font-weight:700;font-size:11px}
+  main{padding:18px 24px}
+  .filter{display:flex;gap:8px;align-items:center;background:var(--dark);padding:12px;border-radius:12px;flex-wrap:wrap}
+  .filter select,.filter input{height:36px;border-radius:8px;border:0;padding:0 10px;font:inherit;min-width:150px}
+  .filter input{min-width:280px}
+  .btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-d)}
+  .btn.danger{border-color:var(--red);color:var(--red)}
+  .btn.ghost{background:transparent;color:#fff;border-color:#ffffff40}
+  .chips{margin-left:auto;display:flex;gap:6px}
+  .chip{background:#ffffff14;color:#fff;padding:7px 12px;border-radius:8px;font-weight:600}
+  .chip b{margin-left:4px}
+  .chip.warn{background:#ffe3e3;color:var(--red)}
+  .bar{display:flex;align-items:center;gap:8px;margin:12px 0;background:var(--card);padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+  .bar .right{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--sub)}
+  .bar select{height:32px;border-radius:6px;border:1px solid var(--line)}
+  .sync-info{color:var(--sub);font-size:12px}
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{background:#fafbfd;text-align:left;font-weight:600;color:var(--sub);padding:10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tr.sel td{background:#f3f5ff}
+  .thumb{width:84px;height:84px;border-radius:8px;display:grid;place-items:center;font-size:38px;border:2px solid var(--dark);position:relative}
+  .opts{display:flex;gap:6px}
+  .opt{width:80px;height:80px;border-radius:6px;position:relative;display:grid;place-items:center;font-size:30px;overflow:hidden}
+  .opt .n{position:absolute;top:3px;left:3px;background:#000a;color:#fff;font-size:10px;padding:0 5px;border-radius:3px}
+  .opt .p{position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:2px 0}
+  .opt.empty{border:1px dashed var(--line);background:none}
+  .optnames{color:var(--sub);font-size:12px;line-height:1.6;min-width:170px}
+  .optnames b{color:var(--brand);font-weight:600}
+  .pname{font-weight:600;font-size:14px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{color:var(--sub);font-size:12px;margin-top:4px}
+  .price{color:var(--red);font-weight:700;margin-top:4px}
+  .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .s-SALE{background:#e3f6ec;color:var(--green)}
+  .s-SUSPENSION{background:#f1f2f5;color:var(--sub)}
+  .s-OUTOFSTOCK{background:#ffe3e3;color:var(--red)}
+  .s-WAIT{background:#fff1d6;color:var(--amber)}
+  .acts{display:flex;flex-direction:column;gap:4px}
+  .acts button{height:26px;font-size:12px;padding:0 10px;border-radius:6px}
+  .pager{display:flex;gap:6px;align-items:center}
+  .modal-bg{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:10}
+  .modal{background:#fff;border-radius:14px;padding:22px;width:460px;max-height:80vh;overflow:auto}
+  .modal h3{margin:0 0 12px}
+  .prog{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:12px 0}
+  .prog i{display:block;height:100%;background:var(--brand);width:0;transition:width .1s}
+  .log{font-size:12px;color:var(--sub);max-height:180px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;line-height:1.7}
+  .row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:20}
+  .page{display:none}.page.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  .card h3{margin:0 0 6px}
+  .help{color:var(--sub);margin:0 0 12px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:36px;text-align:center;color:var(--sub)}
+  .stores{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .stores label{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;gap:6px;align-items:center}
+  .ok{color:var(--green);font-weight:700}.ng{color:var(--red);font-weight:700}
+  .mock-banner{background:#fff1d6;color:#7a5200;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}
+  .small td{padding:7px 10px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><i>S</i>스토어 매니저</div>
+  <div class="tabs">
+    <button class="on" data-p="list">상품 조회</button>
+    <button data-p="upload">상품 업로드<span class="tag">목업</span></button>
+    <button data-p="settings">설정</button>
+  </div>
+  <div class="user"><span class="mode">가짜 데이터 모드</span><span>스토어 38개 연결됨</span></div>
+</div>
+
+<main>
+<!-- 상품 조회 -->
+<section class="page on" id="p-list">
+  <div class="filter">
+    <select id="fStore"><option value="">전체 스토어</option></select>
+    <select id="fStatus">
+      <option value="">전체 상태</option><option value="SALE">판매중</option><option value="SUSPENSION">판매중지</option>
+      <option value="OUTOFSTOCK">품절</option><option value="WAIT">승인대기</option>
+    </select>
+    <input id="fQ" placeholder="상품명, 상품번호 검색">
+    <button class="btn primary" id="syncBtn">⟳ 동기화</button>
+    <div class="chips">
+      <div class="chip">전체<b id="cAll">0</b></div>
+      <div class="chip">선택<b id="cSel">0</b></div>
+      <div class="chip warn">품절<b id="cOut">0</b></div>
+    </div>
+  </div>
+  <div class="bar">
+    <button class="btn danger" id="delSel">선택 삭제</button>
+    <span class="sync-info" id="syncInfo">마지막 동기화: 2026-12-09 19:40</span>
+    <div class="right">
+      <span id="total"></span>
+      <select id="pageSize"><option>50</option><option selected>100</option><option>200</option></select>
+      <div class="pager"><button class="btn" id="prev">이전</button><b id="pageNo"></b><button class="btn" id="next">다음</button></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" id="chkAll"></th><th>썸네일</th><th>옵션 이미지</th><th>옵션명</th><th>상품명</th>
+      <th>상태</th><th>스토어</th><th>등록일</th><th>작업</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+
+<!-- 업로드 (목업) -->
+<section class="page" id="p-upload">
+  <div class="mock-banner">이 화면은 목업이에요. 버튼을 눌러도 실제로 올라가지 않아요.</div>
+  <div class="card">
+    <h3>1. 상품 파일 불러오기</h3>
+    <p class="help">BOOSTLOADER 등에서 받은 엑셀 파일을 끌어다 놓으세요. (형식 미정)</p>
+    <div class="drop">📄 여기에 엑셀 파일을 끌어다 놓거나 클릭해서 선택</div>
+  </div>
+  <div class="card">
+    <h3>2. 올릴 상품 확인</h3>
+    <table class="small"><thead><tr><th><input type="checkbox" checked></th><th>상품명</th><th>옵션</th><th>판매가</th><th>카테고리</th><th>확인</th></tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox" checked></td><td>접이식 캠핑 의자 초경량</td><td>3</td><td>28,900원</td><td>스포츠/레저 &gt; 캠핑</td><td class="ok">준비됨</td></tr>
+      <tr><td><input type="checkbox" checked></td><td>무선 핸디 청소기 차량용</td><td>2</td><td>41,500원</td><td>생활가전 &gt; 청소기</td><td class="ok">준비됨</td></tr>
+      <tr><td><input type="checkbox"></td><td>스테인리스 수납 선반 4단</td><td>4</td><td>57,200원</td><td>-</td><td class="ng">카테고리 없음</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>3. 올릴 스토어 선택</h3>
+    <div class="stores" id="upStores"></div>
+    <div class="row-end"><button class="btn primary" id="upBtn">선택한 스토어에 업로드</button></div>
+  </div>
+</section>
+
+<!-- 설정 -->
+<section class="page" id="p-settings">
+  <div class="card">
+    <h3>API 키 불러오기</h3>
+    <p class="help">스토어명 · Client ID · Client Secret이 적힌 엑셀을 불러오면 스토어가 등록돼요. 키는 이 PC 안에만 저장돼요.</p>
+    <button class="btn primary" id="keyBtn">엑셀 파일 선택</button>
+  </div>
+  <div class="card">
+    <h3>내 IP 확인</h3>
+    <p class="help">네이버 커머스API센터 → 애플리케이션 → <b>API 호출 IP</b>에 아래 주소를 등록해야 연결돼요. 인터넷 공유기를 바꾸거나 IP가 바뀌면 다시 등록하세요.</p>
+    <button class="btn" id="ipBtn">내 IP 확인</button> <b id="ip" style="margin-left:10px"></b>
+  </div>
+  <div class="card">
+    <h3>스토어 연결 상태</h3>
+    <table class="small"><thead><tr><th>#</th><th>스토어</th><th>Client ID</th><th>연결</th><th>상품 수</th><th>마지막 동기화</th></tr></thead><tbody id="storeRows"></tbody></table>
+  </div>
+</section>
+</main>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORES = ["무브on","그로우앤디","투픽스토어","어반픽즈","비올데이샵","루메인에이","메이앤리브","비브리온","비모어데이","라이크앤디","씨모먼트","신솔무역","이지앤코코","우원유통","산들무역","플랜리","에이위드픽","에이오브픽","루트앤디","루트앤","루트셀","다이안픽","노바픽에이","오픈요","스테이랩","그로우엔드","데이원픽","씨데일리코어","원데이앤픽","데이픽5","신솔트레이드","신솔","솔솔무역","청솔트레이드","청청트레이드","가우리","청동마켓","하나트레이드"];
+
+// ---- 가짜 데이터 ----
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const ITEMS = [
+  ["🛵","오토바이 범용 윈드스크린 바람막이",["2.5mm 리플렉터","3mm 리플렉터"]],
+  ["❄️","비닐하우스 지붕 눈 제거용 제설 장대",["70x18cm (2-4m)","78x18cm (2-4m)","70x18cm (3-6m)","78x18cm (3-6m)"]],
+  ["🚗","자동차 광택기 연마기 왁싱 드릴 세트",["스트레이트 1인치","스트레이트 2인치","편심 1인치","편심 2인치"]],
+  ["🧊","휴대용 보냉 아이스박스",["34L","45L 쿨러","45L 화이트","52L","62L"]],
+  ["🔧","에어 모따기 공압 디버링 공구",["알루미늄 칼 2개","강철 칼 2개","알루미늄 칼 10개","강철 칼 10개"]],
+  ["🪴","원목 화분대 이동식 거치대",["5단","6단","7단"]],
+  ["⛺","원터치 캠핑 그늘막 텐트",["2인용","4인용"]],
+  ["💡","LED 센서등 무선 충전식",["화이트","웜화이트","3개 세트"]],
+  ["🎒","방수 등산 배낭 대용량",["40L 블랙","40L 그레이","60L 블랙"]],
+  ["🧹","무선 핸디 청소기 차량용",["기본형","고출력형"]],
+];
+const HUES = [210,25,140,280,350,50,180,95];
+const STATUS = ["SALE","SALE","SALE","SALE","SALE","SUSPENSION","OUTOFSTOCK","WAIT"];
+const STATUS_KO = {SALE:"판매중",SUSPENSION:"판매중지",OUTOFSTOCK:"품절",WAIT:"승인대기"};
+
+let products = [];
+function makeProducts(n){
+  const out=[];
+  for(let i=0;i<n;i++){
+    const it = pick(ITEMS), hue = pick(HUES), base = Math.round((10000 + rnd()*90000)/100)*100;
+    const k = 1 + Math.floor(rnd()*it[2].length);
+    const opts = it[2].slice(0, Math.max(k, 2)).map((name,j)=>({name, price: base + j*Math.round(rnd()*30)*100}));
+    const d = new Date(2026, 11, 9 - Math.floor(rnd()*120));
+    out.push({
+      id: 9000000000 + Math.floor(rnd()*900000000),
+      store: pick(STORES), emoji: it[0], hue, name: it[1] + " " + pick(["대용량","고급형","2026 신형","가정용","휴대용",""]),
+      opts, price: base, status: pick(STATUS),
+      date: `${String(d.getFullYear()).slice(2)}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,
+    });
+  }
+  return out;
+}
+products = makeProducts(11798);
+
+// ---- 상태 ----
+let page = 1, selected = new Set();
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString("ko-KR") + "원";
+
+STORES.forEach(s => $("fStore").insertAdjacentHTML("beforeend", `<option>${s}</option>`));
+
+function filtered(){
+  const st=$("fStore").value, ss=$("fStatus").value, q=$("fQ").value.trim();
+  return products.filter(p => (!st||p.store===st) && (!ss||p.status===ss) && (!q||p.name.includes(q)||String(p.id).includes(q)));
+}
+function render(){
+  const list = filtered(), size = +$("pageSize").value, pages = Math.max(1, Math.ceil(list.length/size));
+  page = Math.min(page, pages);
+  const rows = list.slice((page-1)*size, page*size);
+  $("rows").innerHTML = rows.map(p => {
+    const bg = `hsl(${p.hue} 60% 88%)`;
+    const optImgs = [0,1,2,3,4].map(j => p.opts[j]
+      ? `<div class="opt" style="background:hsl(${p.hue+j*12} 55% ${86-j*4}%)"><span class="n">${j+1}</span>${p.emoji}<span class="p">${won(p.opts[j].price)}</span></div>`
+      : `<div class="opt empty"></div>`).join("");
+    return `<tr class="${selected.has(p.id)?"sel":""}">
+      <td><input type="checkbox" data-id="${p.id}" ${selected.has(p.id)?"checked":""}></td>
+      <td><div class="thumb" style="background:${bg}">${p.emoji}</div></td>
+      <td><div class="opts">${optImgs}</div></td>
+      <td class="optnames">${p.opts.map((o,j)=>j===0?`<b>${String.fromCharCode(65+j)}. ${o.name}</b>`:`${String.fromCharCode(65+j)}. ${o.name}`).join("<br>")}</td>
+      <td><div class="pname" title="${p.name}">${p.name}</div><div class="meta">상품번호 ${p.id}</div><div class="price">${won(p.price)}</div></td>
+      <td><span class="badge s-${p.status}">${STATUS_KO[p.status]}</span></td>
+      <td>${p.store}</td>
+      <td class="meta">${p.date}</td>
+      <td><div class="acts"><button class="btn danger" data-del="${p.id}">삭제</button><button class="btn" data-view="${p.id}">네이버에서 보기</button></div></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--sub)">조건에 맞는 상품이 없어요</td></tr>`;
+  $("cAll").textContent = products.length.toLocaleString();
+  $("cSel").textContent = selected.size;
+  $("cOut").textContent = products.filter(p=>p.status==="OUTOFSTOCK").length.toLocaleString();
+  $("total").textContent = `총 ${list.length.toLocaleString()}건`;
+  $("pageNo").textContent = `${page}/${pages}`;
+  $("chkAll").checked = rows.length && rows.every(p=>selected.has(p.id));
+}
+
+["fStore","fStatus","pageSize"].forEach(id => $(id).onchange = () => { page=1; render(); });
+$("fQ").oninput = () => { page=1; render(); };
+$("prev").onclick = () => { if(page>1){page--; render(); scrollTo(0,0);} };
+$("next").onclick = () => { page++; render(); scrollTo(0,0); };
+$("chkAll").onchange = e => {
+  const size=+$("pageSize").value, rows=filtered().slice((page-1)*size,page*size);
+  rows.forEach(p => e.target.checked ? selected.add(p.id) : selected.delete(p.id)); render();
+};
+$("rows").onclick = e => {
+  const t=e.target;
+  if(t.dataset.id){ const id=+t.dataset.id; t.checked?selected.add(id):selected.delete(id); render(); }
+  if(t.dataset.del){ confirmDelete([+t.dataset.del]); }
+  if(t.dataset.view){ toast("실제 프로그램에서는 네이버 상품 페이지가 열려요"); }
+};
+$("delSel").onclick = () => selected.size ? confirmDelete([...selected]) : toast("삭제할 상품을 먼저 선택하세요");
+
+// ---- 모달/토스트 ----
+function openModal(html){ $("modalBody").innerHTML=html; $("modal").style.display="grid"; }
+function closeModal(){ $("modal").style.display="none"; }
+$("modal").onclick = e => { if(e.target.id==="modal") closeModal(); };
+let tt; function toast(m){ $("toast").textContent=m; $("toast").style.display="block"; clearTimeout(tt); tt=setTimeout(()=>$("toast").style.display="none",2500); }
+
+function confirmDelete(ids){
+  const by = {}; ids.forEach(id => { const p=products.find(x=>x.id===id); by[p.store]=(by[p.store]||0)+1; });
+  openModal(`<h3>상품 ${ids.length}개를 삭제할까요?</h3>
+    <p class="help">네이버 스토어에서도 삭제돼요. 되돌릴 수 없어요.</p>
+    <div class="log">${Object.entries(by).map(([s,n])=>`${s} · ${n}개`).join("<br>")}</div>
+    <div class="row-end"><button class="btn" onclick="closeModal()">취소</button><button class="btn primary" style="background:var(--red);border-color:var(--red)" id="doDel">삭제</button></div>`);
+  $("doDel").onclick = () => {
+    const set=new Set(ids); products=products.filter(p=>!set.has(p.id)); ids.forEach(i=>selected.delete(i));
+    closeModal(); render(); toast(`${ids.length}개 삭제됨 (시안 · 실제 API 호출 없음)`);
+  };
+}
+
+$("syncBtn").onclick = () => {
+  openModal(`<h3>동기화 중…</h3><p class="help" id="syncNow">준비 중</p><div class="prog"><i id="bar"></i></div><div class="log" id="syncLog"></div>
+    <div class="row-end"><button class="btn" id="syncClose" disabled>닫기</button></div>`);
+  let i=0;
+  const step = () => {
+    if(i>=STORES.length){
+      $("syncNow").textContent="완료! 스토어 38개, 상품 "+products.length.toLocaleString()+"개";
+      $("syncClose").disabled=false; $("syncClose").onclick=closeModal;
+      const d=new Date(); $("syncInfo").textContent=`마지막 동기화: ${d.toLocaleString("ko-KR")}`; return;
+    }
+    const s=STORES[i], n=products.filter(p=>p.store===s).length, fail = i===12;
+    $("syncNow").textContent=`${i+1}/${STORES.length} · ${s} 상품 가져오는 중`;
+    $("bar").style.width=((i+1)/STORES.length*100)+"%";
+    $("syncLog").insertAdjacentHTML("afterbegin", fail
+      ? `<span class="ng">✕ ${s} — 연결 실패: 등록되지 않은 IP (설정에서 확인)</span><br>`
+      : `<span class="ok">✓</span> ${s} — ${n}개<br>`);
+    i++; setTimeout(step, 90);
+  };
+  step();
+};
+
+// ---- 탭 ----
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on", x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on", p.id==="p-"+b.dataset.p));
+});
+
+// ---- 업로드 / 설정 ----
+$("upStores").innerHTML = STORES.map(s=>`<label><input type="checkbox">${s}</label>`).join("");
+$("upBtn").onclick = () => toast("목업이에요 · 실제 업로드는 아직 없어요");
+$("keyBtn").onclick = () => toast("시안 · 실제 프로그램에서는 파일 선택 창이 떠요");
+$("ipBtn").onclick = () => $("ip").textContent = "121.***.***.45 (예시)";
+const counts = {}; products.forEach(p=>counts[p.store]=(counts[p.store]||0)+1);
+$("storeRows").innerHTML = STORES.map((s,i)=>`<tr><td>${i+1}</td><td>${s}</td><td class="meta">${"••••••••"}${"a1b2"}</td>
+  <td>${i===12?'<span class="ng">IP 미등록</span>':'<span class="ok">정상</span>'}</td><td>${(counts[s]||0).toLocaleString()}</td><td class="meta">26-12-09 19:40</td></tr>`).join("");
+
+render();
+</script>
+</body>
+</html>
