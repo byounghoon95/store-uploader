@@ -75,38 +75,23 @@ async function loadProducts() {
   if (state.page > pages) { state.page = pages; return loadProducts(); }
   state.items = r.items; state.total = r.total;
   render();
-  fillOptions(seq);
-}
-
-function optCells(p) {
-  if (!p.options) return `<span class="loading">옵션 불러오는 중…</span>`;
-  if (p.optionsError) return `<span class="err">${esc(p.optionsError)}</span>`;
-  return p.options.slice(0, 5).map((o, j) => {
-    const ph = placeholder(p.name, j);
-    const inner = o.image_url ? `<img src="${esc(o.image_url)}" alt="" loading="lazy">` : ph.emoji;
-    const zoom = o.image_url ? ` data-zoom="${p.id}" data-j="${j}" title="크게 보기"` : "";
-    return `<div class="opt${o.image_url ? " zoomable" : ""}" style="background:${ph.bg}"${zoom}><span class="n">${j + 1}</span>${inner}<span class="p">${won(o.price)}</span></div>`;
-  }).join("");
 }
 
 function render() {
   if (!state.stores.length) {
-    $("rows").innerHTML = `<tr><td colspan="9"><div class="empty-state">설정 탭에서 API 키 파일을 업로드하세요<br>
+    $("rows").innerHTML = `<tr><td colspan="7"><div class="empty-state">설정 탭에서 API 키 파일을 업로드하세요<br>
       <button class="btn primary" onclick="showTab('settings')">설정으로 이동</button></div></td></tr>`;
   } else if (!state.items.length) {
     const none = !state.stores.some(s => s.last_sync);
-    $("rows").innerHTML = `<tr><td colspan="9"><div class="empty-state">${none ? "동기화 버튼을 눌러 상품을 가져오세요" : "조건에 맞는 상품이 없어요"}</div></td></tr>`;
+    $("rows").innerHTML = `<tr><td colspan="7"><div class="empty-state">${none ? "동기화 버튼을 눌러 상품을 가져오세요" : "조건에 맞는 상품이 없어요"}</div></td></tr>`;
   } else {
     $("rows").innerHTML = state.items.map(p => {
       const ph = placeholder(p.name);
       const thumb = p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : ph.emoji;
-      const names = p.options ? p.options.map((o, j) => `${j === 0 ? "<b>" : ""}${String.fromCharCode(65 + j)}. ${esc(o.name)}${j === 0 ? "</b>" : ""}`).join("<br>") || "<span class='loading'>옵션 없음</span>" : "";
       const sel = state.selected.has(p.id);
       return `<tr class="${sel ? "sel" : ""}">
         <td><input type="checkbox" data-id="${p.id}" ${sel ? "checked" : ""}></td>
         <td><div class="thumb${p.image_url ? " zoomable" : ""}" style="background:${ph.bg}"${p.image_url ? ` data-zoom="${p.id}" data-j="-1" title="크게 보기"` : ""}>${thumb}</div></td>
-        <td><div class="opts">${optCells(p)}</div></td>
-        <td class="optnames">${names}</td>
         <td><div class="pname" title="${esc(p.name)}">${esc(p.name)}</div><div class="meta">상품번호 ${p.channel_no || p.origin_no}</div><div class="price">${won(p.price)}</div></td>
         <td><span class="badge s-${esc(p.status)}">${esc(p.status_label)}</span></td>
         <td>${esc(p.store_name)}</td>
@@ -121,20 +106,6 @@ function render() {
   $("total").textContent = `총 ${state.total.toLocaleString()}건`;
   $("pageNo").textContent = `${state.page}/${Math.max(1, Math.ceil(state.total / size))}`;
   $("chkAll").checked = state.items.length > 0 && state.items.every(p => state.selected.has(p.id));
-}
-
-// 보이는 상품 중 옵션이 없는 것만 4개씩 동시에 받아 채운다
-async function fillOptions(seq) {
-  const queue = state.items.filter(p => !p.options);
-  const worker = async () => {
-    while (queue.length && seq === loadSeq) {
-      const p = queue.shift();
-      try { p.options = await api(`/api/products/${p.id}/options`); }
-      catch (e) { p.options = []; p.optionsError = e.message; }
-      if (seq === loadSeq) render();
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
 }
 
 // ---- 필터/페이지 ----
@@ -187,15 +158,14 @@ $("priceSel").onclick = () => state.selected.size ? confirmPrice([...state.selec
 $("delSel").onclick = () => state.selected.size ? confirmDelete([...state.selected.values()]) : toast("삭제할 상품을 먼저 선택하세요");
 
 // ---- 이미지 크게 보기 ----
-// 한 상품의 대표 이미지 + 옵션 이미지를 차례로 넘겨 볼 수 있다 (← → 키, Esc 닫기)
+// 상품 대표 이미지를 크게 본다 (Esc 닫기)
 const zoom = {shots: [], i: 0};
 function openZoom(productId, j) {
   const p = state.items.find(x => x.id === productId);
   if (!p) return;
   zoom.shots = [];
   if (p.image_url) zoom.shots.push({url: p.image_url, cap: "대표 이미지", price: p.price});
-  (p.options || []).forEach((o, k) => o.image_url && zoom.shots.push({url: o.image_url, cap: `옵션 ${k + 1}. ${o.name}`, price: o.price, j: k}));
-  zoom.i = Math.max(0, j < 0 ? 0 : zoom.shots.findIndex(x => x.j === j));
+  zoom.i = 0;
   zoom.title = `${p.store_name} · ${p.name}`;
   $("zoom").hidden = false;
   showShot();
